@@ -17,7 +17,7 @@ useHead({
 })
 
 useSeoMeta({
-  titleTemplate: title => title ? `${title} · ${site.name}` : site.name,
+  titleTemplate: title => (title ? `${title} · ${site.name}` : site.name) ?? null,
   ogSiteName: site.name,
   ogImage: '/arizmuajianisan-og.jpg',
   twitterCard: 'summary_large_image'
