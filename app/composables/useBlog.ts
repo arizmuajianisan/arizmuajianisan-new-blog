@@ -2,6 +2,9 @@ import type { Collections } from '@nuxt/content'
 
 export type BlogPost = Collections['blog']
 
+/** A post as listed: no body, reading time precomputed. */
+export type BlogPostSummary = Omit<BlogPost, 'body'> & { readingMinutes: number }
+
 /**
  * Route path for a post. We use @nuxt/content's native path
  * (e.g. /blog/2025/fix-grub-error) as the single canonical URL so there is no
@@ -24,5 +27,12 @@ export async function useBlogPosts() {
       query.where('draft', '<>', true)
     }
     return query.all()
+  }, {
+    // Lists never render bodies: compute reading time, then drop the body so
+    // the page payload stays small.
+    transform: list => list.map(({ body, ...post }): BlogPostSummary => ({
+      ...post,
+      readingMinutes: readingMinutesOf({ body })
+    }))
   })
 }

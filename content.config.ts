@@ -34,6 +34,10 @@ export default defineContentConfig({
         repo: z.string().optional(),
         // Optional cover image for the card, e.g. /images/showcase/project.png
         image: z.string().optional(),
+        // Station id from app/utils/stations.ts (e.g. "software") and the year
+        // it shipped; together they give the project the same label line as posts.
+        station: z.string().optional(),
+        year: z.number().optional(),
         featured: z.boolean().default(false),
         draft: z.boolean().default(false),
         // Manual ordering on the showcase page (lower = first).

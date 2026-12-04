@@ -12,6 +12,8 @@ tech:
 url: "https://biztrip.arzlabserver.my.id"
 repo: "https://github.com/arizmuajianisan/biztrip"
 image: "/images/showcase/biztrip/trip-overview.webp"
+station: software
+year: 2026
 featured: true
 draft: false
 ---

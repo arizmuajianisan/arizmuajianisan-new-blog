@@ -1,8 +1,8 @@
 <script setup lang="ts" generic="T extends { title: string, description?: string }">
 /**
  * Shared layout for long-form detail pages (blog posts, showcase projects).
- * Owns the page width, back link, article card, header and prose styling so
- * every detail page stays visually consistent. Edit widths/typography here.
+ * Owns the reading measure, back link, header and prose styling so every
+ * detail page stays consistent. Edit widths/typography here.
  *
  * The content item is passed back to every slot as a non-null `item`, so
  * pages keep full typing inside slots (v-if narrowing doesn't reach them).
@@ -11,7 +11,6 @@ defineProps<{
   item: T
   backTo: string
   backLabel: string
-  eyebrow: string
 }>()
 
 defineSlots<{
@@ -22,34 +21,29 @@ defineSlots<{
 </script>
 
 <template>
-  <UContainer class="py-12">
-    <div class="mx-auto max-w-4xl">
-      <UButton
+  <UContainer class="pt-10 sm:pt-14">
+    <div class="mx-auto max-w-3xl">
+      <NuxtLink
         :to="backTo"
-        icon="i-lucide-arrow-left"
-        color="neutral"
-        variant="link"
-        class="-ml-2 mb-6"
+        class="marking inline-flex items-center gap-2 text-(--ink-2) hover:text-(--ink)"
       >
+        <UIcon
+          name="i-lucide-arrow-left"
+          class="size-4"
+          aria-hidden="true"
+        />
         {{ backLabel }}
-      </UButton>
+      </NuxtLink>
 
-      <article
-        v-motion
-        :initial="{ opacity: 0, y: 20 }"
-        :enter="{ opacity: 1, y: 0, transition: { duration: 500, ease: 'easeOut' } }"
-        class="rounded-2xl border border-default bg-elevated/40 p-6 shadow-sm ring-1 ring-black/5 backdrop-blur-sm sm:p-10 dark:ring-white/5"
-      >
-        <header class="mb-8 flex flex-col gap-4">
-          <span class="mono-label text-primary">{{ eyebrow }}</span>
-
-          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-highlighted">
+      <article class="mt-8">
+        <header class="flex flex-col gap-5 border-b-2 border-(--line-strong) pb-8">
+          <h1 class="display text-[clamp(2.5rem,6.5vw,4.25rem)]">
             {{ item.title }}
           </h1>
 
           <p
             v-if="item.description"
-            class="text-lg text-muted"
+            class="max-w-[62ch] text-xl leading-relaxed text-(--ink-2)"
           >
             {{ item.description }}
           </p>
@@ -60,9 +54,7 @@ defineSlots<{
           />
         </header>
 
-        <USeparator class="mb-8" />
-
-        <div class="prose dark:prose-invert max-w-none text-[1.0625rem] sm:text-lg">
+        <div class="prose dark:prose-invert mt-10 max-w-[70ch] text-[1.0625rem] sm:text-lg">
           <slot :item="item" />
         </div>
       </article>
