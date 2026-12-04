@@ -40,55 +40,55 @@ useHead({
     v-if="project"
     :item="project"
     back-to="/showcase"
-    back-label="Back to showcase"
-    eyebrow="// project"
+    back-label="All projects"
   >
     <template #meta="{ item }">
-      <div
+      <ul
         v-if="item.tech?.length"
-        class="flex flex-wrap gap-1.5"
+        class="flex flex-wrap gap-2"
+        aria-label="Built with"
       >
-        <UBadge
+        <li
           v-for="tech in item.tech"
           :key="tech"
-          color="neutral"
-          variant="subtle"
-          size="sm"
+          class="data border-2 border-(--line) px-2 py-1"
         >
           {{ tech }}
-        </UBadge>
-      </div>
+        </li>
+      </ul>
 
       <div
         v-if="item.url || item.repo"
-        class="flex flex-wrap gap-2"
+        class="flex flex-wrap gap-3"
       >
-        <UButton
+        <a
           v-if="item.url"
-          :to="item.url"
-          external
+          :href="item.url"
           target="_blank"
           rel="noopener"
-          icon="i-lucide-external-link"
-          color="primary"
-          variant="solid"
-          size="sm"
+          class="btn-tape"
         >
-          Visit project
-        </UButton>
-        <UButton
+          Open the app
+          <UIcon
+            name="i-lucide-arrow-up-right"
+            class="arrow size-4.5"
+            aria-hidden="true"
+          />
+        </a>
+        <a
           v-if="item.repo"
-          :to="item.repo"
-          external
+          :href="item.repo"
           target="_blank"
           rel="noopener"
-          icon="i-simple-icons-github"
-          color="neutral"
-          variant="subtle"
-          size="sm"
+          class="btn-line"
         >
+          <UIcon
+            name="i-simple-icons-github"
+            class="size-4.5"
+            aria-hidden="true"
+          />
           Source
-        </UButton>
+        </a>
       </div>
     </template>
 

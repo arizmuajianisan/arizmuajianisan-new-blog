@@ -1,32 +1,32 @@
 <script setup lang="ts">
 const props = defineProps<{
   date: Date | string
+  tags?: string[]
   author?: string
   readingMinutes?: number
 }>()
 
+const station = computed(() => stationFor(props.tags))
 const formatted = computed(() => formatDate(props.date))
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-    <span class="inline-flex items-center gap-1">
-      <UIcon name="i-lucide-calendar" />
-      <time>{{ formatted }}</time>
-    </span>
-    <span
-      v-if="author"
-      class="inline-flex items-center gap-1"
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+    <NuxtLink
+      :to="`/posts?station=${station.id}`"
+      class="flex items-center gap-2 text-(--ink) hover:underline decoration-(--tape) decoration-2 underline-offset-4"
     >
-      <UIcon name="i-lucide-user" />
-      {{ author }}
-    </span>
+      <span class="stencil text-lg">ST-{{ station.code }}</span>
+      <span class="marking text-[0.8125rem]">{{ station.name }}</span>
+    </NuxtLink>
+    <time class="data text-(--ink-2)">{{ formatted }}</time>
     <span
       v-if="readingMinutes"
-      class="inline-flex items-center gap-1"
-    >
-      <UIcon name="i-lucide-clock" />
-      {{ readingMinutes }} min read
-    </span>
+      class="data text-(--ink-2)"
+    >{{ readingMinutes }} min read</span>
+    <span
+      v-if="author"
+      class="data text-(--ink-2)"
+    >{{ author }}</span>
   </div>
 </template>

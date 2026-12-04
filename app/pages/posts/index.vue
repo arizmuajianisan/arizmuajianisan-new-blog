@@ -3,41 +3,30 @@ const route = useRoute()
 const router = useRouter()
 const { data: posts } = await useBlogPosts()
 
-// Live text query is local UI state; the selected tag lives in the URL (?tag=slug)
-// so filters are deep-linkable and TagBadge can detect its own active state.
+// Text query is local UI state; station and tag live in the URL
+// (?station=network, ?tag=docker) so filters are deep-linkable.
 const search = ref('')
-const activeTag = computed(() =>
-  route.query.tag ? String(route.query.tag) : null
-)
+const activeStation = computed(() => stationById(route.query.station ? String(route.query.station) : null) ?? null)
+const activeTag = computed(() => (route.query.tag ? String(route.query.tag) : null))
 
-// All tags with post counts, most-used first (then alphabetical) — the same
-// shape the old /tags cloud used, now driving the inline filter row.
-//
-// Tags are keyed by their normalized (lowercased) form so casing variants in
-// frontmatter (e.g. "Docker" vs "docker") collapse into a single chip. The
-// content schema is meant to lowercase tags, but @nuxt/content v3 does not
-// apply that array transform to stored data, so we normalize here defensively.
-const tags = computed(() => {
-  const counts = new Map<string, number>()
+const counts = computed(() => {
+  const map = new Map<string, number>()
   for (const post of posts.value ?? []) {
-    for (const tag of post.tags ?? []) {
-      const key = tag.trim().toLowerCase()
-      if (!key) continue
-      counts.set(key, (counts.get(key) ?? 0) + 1)
-    }
+    const id = stationFor(post.tags).id
+    map.set(id, (map.get(id) ?? 0) + 1)
   }
-  return [...counts.entries()]
-    .map(([tag, count]) => ({ tag, count }))
-    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
+  return map
 })
 
 const filtered = computed(() => {
   let list = posts.value ?? []
 
+  if (activeStation.value) {
+    list = list.filter(post => stationFor(post.tags).id === activeStation.value!.id)
+  }
+
   if (activeTag.value) {
-    list = list.filter(post =>
-      (post.tags ?? []).some(tag => tagSlug(tag) === activeTag.value)
-    )
+    list = list.filter(post => (post.tags ?? []).some(tag => tagSlug(tag) === activeTag.value))
   }
 
   const q = search.value.trim().toLowerCase()
@@ -52,9 +41,21 @@ const filtered = computed(() => {
   return list
 })
 
-const hasFilters = computed(() => !!activeTag.value || !!search.value.trim())
+const latestPath = computed(() => posts.value?.[0]?.path)
+const liveStationId = computed(() => (posts.value?.[0] ? stationFor(posts.value[0].tags).id : null))
 
-// Reset text search and drop the ?tag query while staying on /posts.
+// Lamps keep the andon meaning: red for the latest post's station, green
+// while a station has posts, off at zero. Selection is shown by tape fill.
+function lampState(id: string) {
+  if (id === liveStationId.value) return 'live'
+  return (counts.value.get(id) ?? 0) > 0 ? 'run' : undefined
+}
+const hasFilters = computed(() => !!activeStation.value || !!activeTag.value || !!search.value.trim())
+
+function stationLink(id: string | null) {
+  return { path: '/posts', query: id ? { station: id } : {} }
+}
+
 function clearFilters() {
   search.value = ''
   router.replace({ query: {} })
@@ -62,104 +63,129 @@ function clearFilters() {
 
 useSeoMeta({
   title: 'Posts',
-  description: 'Browse and search every post — filter by tag or search by keyword.'
+  description: 'Every post, sorted by station: software, infrastructure, network, systems, hardware and IoT, and leadership.'
 })
 </script>
 
 <template>
-  <UContainer class="py-12">
-    <UPageHeader
-      title="Posts"
-      description="Everything I've written. Filter by tag or search by keyword."
-    />
+  <UContainer class="pt-14 sm:pt-20">
+    <h1 class="display text-[clamp(3.5rem,10vw,6rem)] uppercase">
+      Posts
+    </h1>
+    <p class="mt-4 max-w-[58ch] text-lg leading-relaxed text-(--ink-2)">
+      Guides and notes from running real systems. Pick a station, or search for the problem you have.
+    </p>
 
-    <!-- Filter bar: search + tag chips sit above the grid -->
-    <div class="mt-8 flex flex-col gap-5">
-      <UInput
-        v-model="search"
-        icon="i-lucide-search"
-        size="lg"
-        placeholder="Search posts…"
-        :ui="{ root: 'w-full sm:max-w-md' }"
-        autocomplete="off"
+    <!-- Station filter: the same six stations as the floor -->
+    <nav
+      class="lanes mt-10 grid-cols-2 sm:grid-cols-4 lg:grid-cols-7"
+      aria-label="Filter by station"
+    >
+      <NuxtLink
+        :to="stationLink(null)"
+        class="flex flex-col justify-between gap-3 p-4 transition-colors hover:bg-(--plate)"
+        :class="!activeStation && 'bg-(--tape)! text-(--tape-ink)'"
+        :aria-current="!activeStation ? 'true' : undefined"
       >
-        <template
-          v-if="search"
-          #trailing
-        >
-          <UButton
-            color="neutral"
-            variant="link"
-            size="sm"
-            icon="i-lucide-x"
-            aria-label="Clear search"
-            @click="search = ''"
+        <span class="flex items-center justify-between">
+          <span class="stencil text-2xl">ALL</span>
+        </span>
+        <span class="marking text-[0.8125rem]">Every station · {{ posts?.length ?? 0 }}</span>
+      </NuxtLink>
+      <NuxtLink
+        v-for="station in stations"
+        :key="station.id"
+        :to="stationLink(station.id)"
+        class="flex flex-col justify-between gap-3 p-4 transition-colors hover:bg-(--plate)"
+        :class="activeStation?.id === station.id && 'bg-(--tape)! text-(--tape-ink)'"
+        :aria-current="activeStation?.id === station.id ? 'true' : undefined"
+      >
+        <span class="flex items-center justify-between">
+          <span class="stencil text-2xl">{{ station.code }}</span>
+          <span
+            class="lamp"
+            :data-state="lampState(station.id)"
+            aria-hidden="true"
           />
-        </template>
-      </UInput>
+        </span>
+        <span class="marking text-[0.8125rem]">{{ station.name }} · {{ counts.get(station.id) ?? 0 }}</span>
+      </NuxtLink>
+    </nav>
 
-      <div class="flex flex-wrap items-center gap-1.5">
-        <UButton
-          to="/posts"
-          :color="activeTag ? 'neutral' : 'primary'"
-          :variant="activeTag ? 'subtle' : 'solid'"
-          size="sm"
-          icon="i-lucide-layers"
-          class="transition-all duration-200 ease-out hover:scale-105"
-        >
-          All
-        </UButton>
-        <TagBadge
-          v-for="item in tags"
-          :key="item.tag"
-          :tag="item.tag"
-          :count="item.count"
+    <div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <label class="relative block w-full sm:max-w-md">
+        <span class="sr-only">Search posts</span>
+        <UIcon
+          name="i-lucide-search"
+          class="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-(--ink-2)"
+          aria-hidden="true"
         />
+        <input
+          v-model="search"
+          type="search"
+          placeholder="Search titles, descriptions, tags"
+          autocomplete="off"
+          class="h-12 w-full border-2 border-(--line-strong) bg-(--plate) pr-4 pl-10 text-(--ink) placeholder:text-(--ink-3) focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--focus)"
+        >
+      </label>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <span
+          v-if="activeTag"
+          class="data flex items-center gap-2 border-2 border-(--line-strong) py-1 pr-1 pl-2.5"
+        >
+          #{{ activeTag }}
+          <NuxtLink
+            :to="{ path: '/posts', query: activeStation ? { station: activeStation.id } : {} }"
+            class="flex size-6 items-center justify-center hover:bg-(--plate-2)"
+            aria-label="Remove tag filter"
+          >
+            <UIcon
+              name="i-lucide-x"
+              class="size-3.5"
+            />
+          </NuxtLink>
+        </span>
+        <p
+          class="data text-(--ink-2)"
+          aria-live="polite"
+        >
+          {{ filtered.length }} {{ filtered.length === 1 ? 'post' : 'posts' }}
+        </p>
       </div>
-
-      <p class="mono-label text-muted">
-        {{ filtered.length }} {{ filtered.length === 1 ? 'post' : 'posts' }}
-        <span v-if="hasFilters"> · filtered</span>
-      </p>
     </div>
-
-    <USeparator class="my-8" />
 
     <div
       v-if="filtered.length"
-      class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+      class="parts mt-6"
     >
-      <div
-        v-for="(post, i) in filtered"
+      <PostRow
+        v-for="post in filtered"
         :key="post.path"
-        v-motion
-        :initial="{ opacity: 0, y: 28 }"
-        :visible-once="{ opacity: 1, y: 0, transition: { duration: 500, delay: (i % 3) * 80, ease: 'easeOut' } }"
-      >
-        <PostCard :post="post" />
-      </div>
+        :post="post"
+        :live="post.path === latestPath"
+        show-description
+      />
     </div>
 
-    <!-- Empty state -->
     <div
       v-else
-      class="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-default py-16 text-center"
+      class="mt-6 flex flex-col items-start gap-4 border-2 border-dashed border-(--line-strong) p-8"
     >
-      <UIcon
-        name="i-lucide-search-x"
-        class="size-8 text-muted"
-      />
-      <p class="text-muted">
-        No posts match your filters.
+      <p class="display text-3xl uppercase">
+        Nothing on this line
       </p>
-      <UButton
-        color="neutral"
-        variant="subtle"
-        icon="i-lucide-rotate-ccw"
+      <p class="text-(--ink-2)">
+        {{ activeStation && !search && !activeTag ? `No posts from ${activeStation.name} yet. The work is on the About page.` : 'No post matches those filters.' }}
+      </p>
+      <button
+        v-if="hasFilters"
+        type="button"
+        class="btn-line"
         @click="clearFilters"
       >
         Clear filters
-      </UButton>
+      </button>
     </div>
   </UContainer>
 </template>

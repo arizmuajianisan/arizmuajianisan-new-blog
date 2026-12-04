@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T00:00:00Z",
+  "title": "Design System: Ariz Muajianisan",
+  "extensions": {
+    "colorMeta": {
+      "tape": { "role": "primary", "displayName": "Lane Tape Yellow", "canonical": "#f2c200", "tonalRamp": ["#3d2d00", "#5e4500", "#8c6700", "#b98a00", "#e0ae00", "#f2c200", "#ffe470", "#fff9db"] },
+      "tape-hover": { "role": "primary", "displayName": "Tape Hover", "canonical": "#ffd21f" },
+      "run-green": { "role": "secondary", "displayName": "Andon Green", "canonical": "#1a7f45", "darkMode": "#43c178" },
+      "live-red": { "role": "secondary", "displayName": "Live Red", "canonical": "#c41d31", "darkMode": "#ff5a6c" },
+      "floor": { "role": "neutral", "displayName": "Sealed Concrete", "canonical": "#dadbd3", "darkMode": "#171a18", "tonalRamp": ["#171a18", "#202421", "#2a2f2b", "#3f4541", "#565d57", "#737a73", "#c4c7be", "#f3f4f0"] },
+      "plate": { "role": "neutral", "displayName": "Steel Plate", "canonical": "#e7e8e1", "darkMode": "#1f2320" },
+      "plate-deep": { "role": "neutral", "displayName": "Deep Plate", "canonical": "#cfd1c8", "darkMode": "#2a2f2b" },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#1b201d", "darkMode": "#e6e8e1" },
+      "ink-muted": { "role": "neutral", "displayName": "Ink Muted", "canonical": "#474e49", "darkMode": "#aab1a9" },
+      "ink-dim": { "role": "neutral", "displayName": "Ink Dim", "canonical": "#5f665f", "darkMode": "#8a9189" },
+      "line": { "role": "neutral", "displayName": "Line", "canonical": "#a3a89f", "darkMode": "#3f4541" },
+      "code-panel": { "role": "neutral", "displayName": "Code Panel", "canonical": "#1d211f", "darkMode": "#111312" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Page titles, uppercase; article titles in sentence case at clamp(2.5rem, 6.5vw, 4.25rem)." },
+      "headline": { "displayName": "Headline", "purpose": "Section heads and card titles, uppercase." },
+      "title": { "displayName": "Title", "purpose": "Post titles in the parts list; lead lines at 1.5-1.75rem." },
+      "body": { "displayName": "Body", "purpose": "Prose at 70ch and supporting copy at 52-62ch." },
+      "label": { "displayName": "Marking", "purpose": "Floor-marking captions: nav, links, station names, lamp states. Uppercase." },
+      "stencil": { "displayName": "Stencil", "purpose": "Station numerals only (01-06, ST-0x)." },
+      "data": { "displayName": "Data", "purpose": "Years, read times, dates, counts, tech chips." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Arrow nudge, station tape strip, lamp power-on, lane wipe." },
+      { "name": "state-fast", "value": "160ms ease-out", "purpose": "Background, color, and underline-color state changes on buttons, rows, links." },
+      { "name": "press", "value": "120ms ease-out translateY(1px)", "purpose": "Button active press." },
+      { "name": "station-strip", "value": "360ms", "purpose": "Tape strip running along a powered station's foot." },
+      { "name": "lamp-on", "value": "420ms, stagger 110ms after 250ms", "purpose": "Andon power-on at load; reduced-motion skips it." },
+      { "name": "tape-down", "value": "700ms clip-path wipe", "purpose": "Lane grid reveal at load; reduced-motion skips it." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Tape Button",
+      "kind": "button",
+      "refersTo": "button-tape",
+      "description": "The one primary action in a group, usually contact.",
+      "html": "<a class=\"ds-btn-tape\" href=\"#\">Email me</a>",
+      "css": ".ds-btn-tape { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 3rem; padding: 0 1.25rem; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 1.125rem; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; background: #f2c200; color: #1b201d; border: 2px solid #1b201d; border-radius: 0; transition: background-color 160ms ease-out, transform 120ms ease-out; } .ds-btn-tape:hover { background: #ffd21f; } .ds-btn-tape:active { transform: translateY(1px); } .ds-btn-tape:focus-visible { outline: 2px solid #1b201d; outline-offset: 3px; }"
+    },
+    {
+      "name": "Line Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Secondary actions beside the tape button.",
+      "html": "<a class=\"ds-btn-line\" href=\"#\">Read the posts <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-arrow\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a>",
+      "css": ".ds-btn-line { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 3rem; padding: 0 1.25rem; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 1.125rem; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; background: transparent; color: #1b201d; border: 2px solid #1b201d; border-radius: 0; transition: background-color 160ms ease-out, transform 120ms ease-out; } .ds-btn-line:hover { background: #e7e8e1; } .ds-btn-line .ds-arrow { transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-line:hover .ds-arrow { transform: translateX(3px); } .ds-btn-line:active { transform: translateY(1px); } .ds-btn-line:focus-visible { outline: 2px solid #1b201d; outline-offset: 3px; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Archive search on steel plate with a 2px ink border.",
+      "html": "<label class=\"ds-search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" placeholder=\"Search titles, descriptions, tags\"></label>",
+      "css": ".ds-search { position: relative; display: block; max-width: 28rem; } .ds-search svg { position: absolute; left: 0.875rem; top: 50%; transform: translateY(-50%); color: #474e49; pointer-events: none; } .ds-search input { width: 100%; height: 3rem; padding: 0 1rem 0 2.5rem; background: #e7e8e1; color: #1b201d; border: 2px solid #1b201d; border-radius: 0; font-family: 'Public Sans', system-ui, sans-serif; font-size: 1rem; } .ds-search input::placeholder { color: #5f665f; } .ds-search input:focus { outline: none; } .ds-search input:focus-visible { outline: 2px solid #1b201d; outline-offset: 3px; }"
+    },
+    {
+      "name": "Main Navigation",
+      "kind": "nav",
+      "description": "Marking links with a 4px tape underline on the active route, closed by the 8px tape band.",
+      "html": "<header class=\"ds-nav\"><span class=\"ds-nav-logo\">Ariz Muajianisan</span><nav><a href=\"#\" aria-current=\"page\">Work</a><a href=\"#\">Posts</a><a href=\"#\">Showcase</a><a href=\"#\">About</a></nav></header><div class=\"ds-tape-band\"></div>",
+      "css": ".ds-nav { display: flex; align-items: stretch; justify-content: space-between; height: 4rem; padding: 0 1.5rem; background: #dadbd3; } .ds-nav-logo { align-self: center; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 1.625rem; line-height: 0.92; text-transform: uppercase; color: #1b201d; } .ds-nav nav { display: flex; gap: 0.25rem; } .ds-nav a { display: flex; align-items: center; padding: 0.25rem 0.75rem 0; border-bottom: 4px solid transparent; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 0.9375rem; letter-spacing: 0.06em; text-transform: uppercase; color: #474e49; text-decoration: none; transition: color 160ms ease-out; } .ds-nav a:hover { color: #1b201d; } .ds-nav a[aria-current] { border-bottom-color: #f2c200; color: #1b201d; } .ds-nav a:focus-visible { outline: 2px solid #1b201d; outline-offset: 3px; } .ds-tape-band { height: 8px; background: #f2c200; }"
+    },
+    {
+      "name": "Tag Chip",
+      "kind": "chip",
+      "refersTo": "chip-tag",
+      "description": "Mono tag link with a 2px line frame.",
+      "html": "<a class=\"ds-chip\" href=\"#\">#docker</a>",
+      "css": ".ds-chip { display: inline-block; padding: 0.25rem 0.5rem; border: 2px solid #a3a89f; border-radius: 0; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.8125rem; color: #474e49; text-decoration: none; transition: border-color 160ms ease-out, color 160ms ease-out; } .ds-chip:hover { border-color: #1b201d; color: #1b201d; } .ds-chip:focus-visible { outline: 2px solid #1b201d; outline-offset: 3px; }"
+    },
+    {
+      "name": "Parts Row",
+      "kind": "custom",
+      "refersTo": "part-row",
+      "description": "The one label grid for every post and project: station, title, year, read time.",
+      "html": "<div class=\"ds-parts\"><a class=\"ds-part\" href=\"#\"><span class=\"ds-part-st\"><b>ST-02</b> Infrastructure</span><span class=\"ds-part-title\">Learning GitHub Workflow and Dependabot <em><i></i>Latest</em></span><span class=\"ds-part-data\">2026</span><span class=\"ds-part-data ds-r\">6 min</span></a><a class=\"ds-part\" href=\"#\"><span class=\"ds-part-st\"><b>ST-04</b> Systems</span><span class=\"ds-part-title\">Create Custom Shortcuts in Windows Terminal</span><span class=\"ds-part-data\">2026</span><span class=\"ds-part-data ds-r\">5 min</span></a></div>",
+      "css": ".ds-parts { border-top: 2px solid #1b201d; } .ds-part { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr) 3.5rem 4.5rem; gap: 0 1.5rem; align-items: baseline; padding: 1.125rem 0.75rem; border-bottom: 2px solid #a3a89f; color: #1b201d; text-decoration: none; transition: background-color 160ms ease-out; } .ds-part:hover, .ds-part:focus-visible { background: #e7e8e1; } .ds-part-st { color: #474e49; white-space: nowrap; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; } .ds-part-st b { font-family: 'Big Shoulders Stencil', 'Big Shoulders', sans-serif; font-size: 1.125rem; letter-spacing: 0; margin-right: 0.5rem; } .ds-part-title { font-family: 'Public Sans', system-ui, sans-serif; font-weight: 600; font-size: 1.125rem; line-height: 1.375; text-decoration-color: #f2c200; text-decoration-thickness: 2px; text-underline-offset: 4px; } .ds-part:hover .ds-part-title { text-decoration-line: underline; } .ds-part-title em { font-style: normal; margin-left: 0.75rem; color: #c41d31; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; } .ds-part-title em i { display: inline-block; width: 8px; height: 8px; margin-right: 0.375rem; border-radius: 9999px; background: #c41d31; } .ds-part-data { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.8125rem; color: #474e49; } .ds-r { text-align: right; }"
+    },
+    {
+      "name": "Station Lane Grid",
+      "kind": "custom",
+      "description": "Yellow lanes between identical stations; each station carries a stencil code and an andon lamp, and powers up on hover or focus.",
+      "html": "<ul class=\"ds-lanes\"><li class=\"ds-station\" tabindex=\"0\"><div class=\"ds-st-top\"><span class=\"ds-stencil\">01</span><span class=\"ds-lamp\" data-state=\"run\"></span></div><h3>Software</h3><p>Designed a superapp: sign in once, and the rest is inside.</p></li><li class=\"ds-station\" tabindex=\"0\"><div class=\"ds-st-top\"><span class=\"ds-stencil\">02</span><span class=\"ds-lamp\" data-state=\"live\"></span></div><h3>Infrastructure</h3><p>Replaced hand deploys with Docker and Jenkins.</p></li><li class=\"ds-station\" tabindex=\"0\"><div class=\"ds-st-top\"><span class=\"ds-stencil\">05</span><span class=\"ds-lamp\"></span></div><h3>Hardware &amp; IoT</h3><p>An ESP32 jig controller with OTA updates.</p></li></ul>",
+      "css": ".ds-lanes { list-style: none; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px; background: #f2c200; } .ds-station { padding: 1.25rem; background-color: #dadbd3; color: #1b201d; background-image: linear-gradient(#f2c200, #f2c200); background-repeat: no-repeat; background-position: left bottom; background-size: 0% 8px; transition: background-color 160ms ease-out, background-size 360ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-station:hover, .ds-station:focus-visible { background-color: #e7e8e1; background-size: 100% 8px; outline: none; } .ds-st-top { display: flex; justify-content: space-between; align-items: flex-start; } .ds-stencil { font-family: 'Big Shoulders Stencil', 'Big Shoulders', sans-serif; font-weight: 700; font-size: 2.75rem; line-height: 1; } .ds-station h3 { margin: 0.5rem 0 0; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 1.4375rem; line-height: 0.92; text-transform: uppercase; } .ds-station p { margin: 0.5rem 0 0; font-family: 'Public Sans', system-ui, sans-serif; font-size: 0.9375rem; line-height: 1.625; color: #474e49; } .ds-lamp { display: inline-block; width: 12px; height: 12px; margin-top: 0.5rem; border-radius: 9999px; border: 2px solid #5f665f; transition: transform 200ms ease-out, border-color 200ms ease-out; } .ds-lamp[data-state=run] { background: #1a7f45; border-color: #1a7f45; } .ds-lamp[data-state=live] { background: #c41d31; border-color: #c41d31; } .ds-station:hover .ds-lamp, .ds-station:focus-visible .ds-lamp { transform: scale(1.4); } .ds-station:hover .ds-lamp:not([data-state]) { border-color: #1b201d; }"
+    },
+    {
+      "name": "Plate",
+      "kind": "card",
+      "refersTo": "plate",
+      "description": "Flat steel plate with a 2px ink border; used for the contact close and project plates.",
+      "html": "<div class=\"ds-plate\"><h2>Need the whole stack in one person?</h2><p>For roles, collaborations, or a question about something I wrote.</p></div>",
+      "css": ".ds-plate { padding: 2rem; background: #e7e8e1; border: 2px solid #1b201d; border-radius: 0; color: #1b201d; } .ds-plate h2 { margin: 0; max-width: 16ch; font-family: 'Big Shoulders', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 3rem; line-height: 0.92; text-transform: uppercase; } .ds-plate p { margin: 1.25rem 0 0; max-width: 56ch; font-family: 'Public Sans', system-ui, sans-serif; font-size: 1.125rem; line-height: 1.625; color: #474e49; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Plant Floor",
+    "overview": "The site is a Japanese factory floor run by visual control. Sealed concrete is the ground, safety-yellow lane tape divides the zones, andon lamps report status, and stencilled station numbers say where each piece of work came from. Six disciplines are six stations on one line; every post and project is a part that came off a station and carries the same label: station, title, year, read time.\n\nThe surface is flat and dense in the way signage is dense: big condensed headings, small uppercase floor markings, mono data columns, and nothing floating. Depth comes from the plate sitting on the floor and the 2px rule around it, never from a shadow. Light mode is daylight concrete (green-grey); dark mode is the night shift on the same floor, with the tape unchanged. The world refuses both the dark developer portfolio with a terminal card and neon accent, and its cream-serif editorial opposite.",
+    "keyCharacteristics": [
+      "One stroke weight (2px) for every rule, border, outline, and underline.",
+      "Safety-yellow tape as structure (bands, lane gaps, primary button), always with black ink on it.",
+      "Andon lamps as the only status language: off, green running, one red for what is live now.",
+      "One label grid for every post and project, identical everywhere it appears.",
+      "Square, flat panels; concrete grain as the only texture."
+    ],
+    "rules": [
+      { "name": "The Black-On-Tape Rule", "body": "Text on yellow is always ink; yellow is never a text color on concrete.", "section": "colors" },
+      { "name": "The One Red Rule", "body": "Live Red marks one item: the newest post (and its station). Nothing else is red; it is not an error or emphasis color.", "section": "colors" },
+      { "name": "The Lamp-Only Signal Rule", "body": "Green and red appear only as lamp fills and the live label. No green or red buttons, backgrounds, or text blocks.", "section": "colors" },
+      { "name": "The Station Code Rule", "body": "A station is always named as stencil code plus marking name (\"ST-02 INFRASTRUCTURE\"). It is data, not decoration, and appears only where the item really belongs to that station.", "section": "typography" },
+      { "name": "The Signage Voice Rule", "body": "Uppercase belongs to the display and marking faces only. Public Sans is never set in caps.", "section": "typography" },
+      { "name": "The One Module Rule", "body": "Every post and project row uses the parts grid. Nothing is featured larger; stations are identical in size.", "section": "layout" },
+      { "name": "The Flat Floor Rule", "body": "Panels lie flat on the floor. If something needs to stand out, give it plate, a 2px rule, or tape; never a shadow.", "section": "elevation" },
+      { "name": "The One Stroke Rule", "body": "2px for every line. Tape widths (4px, 8px) are tape, not strokes.", "section": "shapes" }
+    ],
+    "dos": [
+      "Do divide zones with tape: 8px bands, or a lane grid whose 8px gaps are tape.",
+      "Do keep every rule, border, focus outline, and underline at 2px.",
+      "Do put ink on yellow, and use yellow for the one primary action in a group.",
+      "Do label every post and project with the parts grid: station, title, year, read time.",
+      "Do express status only with andon lamps, and keep Live Red to the single latest item.",
+      "Do keep code panels dark in both modes with a 2px border.",
+      "Do gate the power-on motion behind prefers-reduced-motion and keep content visible without it."
+    ],
+    "donts": [
+      "Don't use shadows, glows, glass, or blur on any surface.",
+      "Don't round corners except the lamp's circle and Nuxt UI's inherited 2px.",
+      "Don't set yellow text on concrete or any non-ink text on yellow.",
+      "Don't use green or red outside lamps and the live label.",
+      "Don't feature one station or one post at a larger size than its siblings.",
+      "Don't return to the dark terminal-card portfolio with a neon accent, or to cream paper with serif headings."
+    ]
+  }
+}

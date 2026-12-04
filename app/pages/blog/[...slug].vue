@@ -73,18 +73,18 @@ if (post.value) {
     v-if="post"
     :item="post"
     back-to="/posts"
-    back-label="Back to posts"
-    eyebrow="// article"
+    back-label="All posts"
   >
     <template #meta="{ item }">
       <PostMeta
         :date="item.pubDatetime"
-        :author="item.author"
+        :tags="item.tags"
+        :reading-minutes="readingMinutesOf(item)"
       />
 
       <div
         v-if="item.tags?.length"
-        class="flex flex-wrap gap-1.5"
+        class="flex flex-wrap gap-2"
       >
         <TagBadge
           v-for="tag in item.tags"
@@ -99,31 +99,49 @@ if (post.value) {
     </template>
 
     <template #after>
-      <USeparator class="my-10" />
-
       <nav
         v-if="newerPost || olderPost"
-        class="grid gap-4 sm:grid-cols-2"
+        class="lanes mt-16 sm:grid-cols-2"
+        aria-label="More posts"
       >
-        <UPageCard
-          v-bind="newerPost ? { to: postPath(newerPost) } : {}"
-          :class="!newerPost && 'invisible'"
+        <NuxtLink
+          v-if="olderPost"
+          :to="postPath(olderPost)"
+          class="group flex flex-col gap-3 p-6 transition-colors hover:bg-(--plate)"
         >
-          <span class="text-xs text-muted">Newer post</span>
-          <p class="font-medium text-highlighted">
-            {{ newerPost?.title }}
-          </p>
-        </UPageCard>
-
-        <UPageCard
-          v-bind="olderPost ? { to: postPath(olderPost) } : {}"
-          :class="!olderPost && 'invisible'"
+          <span class="marking flex items-center gap-2 text-[0.8125rem] text-(--ink-2)">
+            <UIcon
+              name="i-lucide-arrow-left"
+              class="size-4"
+              aria-hidden="true"
+            />
+            Older
+          </span>
+          <span class="display text-2xl leading-tight group-hover:underline decoration-(--tape) decoration-4 underline-offset-4">{{ olderPost.title }}</span>
+        </NuxtLink>
+        <span
+          v-else
+          aria-hidden="true"
+        />
+        <NuxtLink
+          v-if="newerPost"
+          :to="postPath(newerPost)"
+          class="group flex flex-col items-end gap-3 p-6 text-right transition-colors hover:bg-(--plate)"
         >
-          <span class="text-xs text-muted">Older post</span>
-          <p class="font-medium text-highlighted">
-            {{ olderPost?.title }}
-          </p>
-        </UPageCard>
+          <span class="marking flex items-center gap-2 text-[0.8125rem] text-(--ink-2)">
+            Newer
+            <UIcon
+              name="i-lucide-arrow-right"
+              class="size-4"
+              aria-hidden="true"
+            />
+          </span>
+          <span class="display text-2xl leading-tight group-hover:underline decoration-(--tape) decoration-4 underline-offset-4">{{ newerPost.title }}</span>
+        </NuxtLink>
+        <span
+          v-else
+          aria-hidden="true"
+        />
       </nav>
     </template>
   </ArticleShell>

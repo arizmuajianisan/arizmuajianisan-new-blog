@@ -24,8 +24,9 @@ export default defineNuxtConfig({
     build: {
       markdown: {
         highlight: {
+          // Code panels are always dark (ink on concrete), in both colour modes.
           theme: {
-            default: 'github-light',
+            default: 'github-dark',
             dark: 'github-dark'
           }
         }
@@ -55,6 +56,18 @@ export default defineNuxtConfig({
         braceStyle: '1tbs'
       }
     }
+  },
+
+  // Self-hosted at build time by @nuxt/fonts (bundled with Nuxt UI).
+  fonts: {
+    families: [
+      { name: 'Public Sans', provider: 'google', weights: [400, 500, 600, 700], styles: ['normal', 'italic'] },
+      { name: 'Big Shoulders', provider: 'google', weights: [700, 800] },
+      { name: 'Big Shoulders Stencil', provider: 'google', weights: [700] },
+      { name: 'JetBrains Mono', provider: 'google', weights: [400, 500] },
+      // Japanese greeting on the About page (Big Shoulders has no kana).
+      { name: 'Noto Sans JP', provider: 'google', weights: [800] }
+    ]
   },
 
   // Resolve icons entirely from the locally-installed @iconify-json packages so the
