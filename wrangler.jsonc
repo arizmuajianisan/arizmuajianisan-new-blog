@@ -7,6 +7,10 @@
   "assets": {
     "binding": "ASSETS",
     "directory": "./.output/public",
+    // Serve prerendered pages at their no-slash URL (/blog/2026/slug), matching
+    // the canonical tags and sitemap. The default ("auto-trailing-slash") 307s
+    // to /slug/, whose canonical points back to /slug: a loop Google won't index.
+    "html_handling": "drop-trailing-slash",
   },
   "workers_dev": true,
   "observability": {
