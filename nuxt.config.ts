@@ -15,7 +15,7 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   site: {
-    url: 'https://arizmuajianisan.com',
+    url: 'https://arzlabserver.my.id',
     name: 'Ariz Muajianisan',
     description: 'Personal blog of Ariz Muajianisan — notes on software, self-hosting, DevOps, and the tools I use for my work.'
   },

@@ -168,7 +168,7 @@ scoped to blog posts.
 
 ```ts
 site: {
-  url: 'https://arizmuajianisan.com',  // ⚠️ set the real domain before deploying
+  url: 'https://arzlabserver.my.id',  // ⚠️ set the real domain before deploying
   name: 'Ariz Muajianisan',
   description: '...'
 }
