@@ -5,6 +5,8 @@ overrides:
   'undici@>=7.0.0 <7.29.0': '>=7.29.0'
   'valibot': '1.4.2'
   'esbuild@<0.28.1': '>=0.28.1'
+  # engine.io-client (via socket.io-client <- @nuxt/content) pins ws ~8.21.0
+  'ws@>=8.0.0 <8.23.0': '^8.23.0'
 
 allowBuilds:
   '@parcel/watcher': false
