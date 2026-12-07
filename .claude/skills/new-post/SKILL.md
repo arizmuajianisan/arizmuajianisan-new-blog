@@ -51,11 +51,32 @@ The post's station is computed by `stationFor()` in `app/utils/stations.ts`: eac
 
 ## Images
 
-- Put them in `public/images/blog/<slug>/` with descriptive filenames (`dashboard.webp`, `telegram-alert.webp`). This per-post folder is the convention from now on; older posts have flat `/images/<file>.jpg` and stay as they are.
-- Prefer `.webp`. If a converter is installed (`cwebp -q 80 in.png -o out.webp`, or `magick in.png -quality 80 out.webp`), convert; if not, keep the PNG/JPG and tell the owner. Don't block on it.
+Post images live in `public/images/blog/<slug>/` as `.webp` with descriptive filenames (`dashboard.webp`, `telegram-alert.webp`). Older posts have flat `/images/<file>.jpg` and stay as they are.
+
+**The owner gives file paths, not pasted images.** An image pasted into the chat is not a file you can convert. If the owner pastes one, ask them to save it and give the path (e.g. `C:\Users\...\Downloads\kuma-*.png`).
+
+For each image the owner points to:
+
+1. **Look at it** (Read the file): check it fits the post (ask the owner if it doesn't, rather than guessing), then name it and write the alt text.
+2. **Convert with ffmpeg** (installed with libwebp on the owner's machine). Width is capped at 1600px; smaller images are left at their size:
+   ```bash
+   mkdir -p public/images/blog/<slug>
+   ffmpeg -hide_banner -loglevel error -i "C:/Users/<you>/Downloads/kuma 1.png" \
+     -vf "scale='min(1600,iw)':-2" -quality 80 public/images/blog/<slug>/dashboard.webp
+   ```
+   In Git Bash, use forward slashes and quote paths with spaces. Already `.webp` and under 1600px wide: copy it instead. Animated GIF: keep it as a GIF.
+3. **Leave the originals where they are.** Don't delete or move the owner's files, and don't commit PNG/JPG copies.
+4. **Report** each file: original size → webp size, and the final dimensions (`ffprobe -v error -show_entries stream=width,height -of csv=p=0 <file>`, one file per call).
+5. **Wire it into the post:** uncomment or add the `![alt](/images/blog/<slug>/<name>.webp)` line where it belongs. Offer one as `ogImage`: landscape, bright, readable at thumbnail size (close to 1200×630 is ideal). Say so if none would make a good social card; the site default is used then.
+6. **Stage the folder** with the post in the same commit.
+
+Adding images to an existing post works the same way (its `<slug>` folder). Leave images the post already references at their current paths.
+
+If `ffmpeg` is not found (another machine), keep the original format in the same folder and tell the owner. Don't block on it.
+
 - Reference from the site root, without `public/`: `![Uptime Kuma dashboard showing six homelab monitors](/images/blog/<slug>/dashboard.webp)`. Astro's `@/assets/...` syntax does not work.
 - Alt text describes what the image shows, not "screenshot".
-- `{.screenshot}` caps width at 300px: use it only for phone screenshots.
+- `{.screenshot}` caps width at 300px: use it only for phone screenshots (portrait, taller than wide).
 - Images the owner hasn't supplied yet: leave the reference commented out (`<!-- ![...](...) -->`) so the build doesn't link a missing file.
 
 ## Starter body
