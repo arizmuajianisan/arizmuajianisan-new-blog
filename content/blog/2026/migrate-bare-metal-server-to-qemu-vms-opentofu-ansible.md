@@ -4,7 +4,7 @@ author: "arizmuajianisan"
 pubDatetime: 2026-12-07
 description: "How I split one production Docker host into single-role QEMU/KVM VMs, built with OpenTofu and the libvirt provider and set up with Ansible."
 featured: false
-draft: true
+draft: false
 tags:
   - qemu
   - automation
@@ -13,7 +13,7 @@ tags:
 ogImage: "/images/blog/migrate-bare-metal-server-to-qemu-vms-opentofu-ansible/cover.webp"
 ---
 
-One physical server ran everything at a Japanese manufacturer: 25 Docker Compose stacks for production, Jenkins, Portainer, Ollama, and the staging VM. I turned it into a hypervisor that only runs VMs, each with one role. OpenTofu declares the VMs through libvirt, cloud-init does the first boot, and Ansible handles everything after that. This post covers the layout, the code, and the problems I hit along the way.
+One physical server ran everything at work: 25 Docker Compose stacks for production, Jenkins, Portainer, Ollama, and the staging VM. I turned it into a hypervisor that only runs VMs, each with one role. OpenTofu declares the VMs through libvirt, cloud-init does the first boot, and Ansible handles everything after that. This post covers the layout, the code, and the problems I hit along the way.
 
 ![One bare-metal server running every Docker stack, next to the same server as a KVM hypervisor running separate tools, prod-app, prod-db and staging VMs](/images/blog/migrate-bare-metal-server-to-qemu-vms-opentofu-ansible/cover.webp)
 
@@ -30,10 +30,8 @@ This is logical isolation, not high availability. All the VMs still share one ma
 - A Linux server with KVM and libvirt. Mine runs Ubuntu with libvirt 10.0, 32 threads and 125 GiB of RAM.
 - [OpenTofu](https://opentofu.org/) 1.12 or newer on your laptop (`choco install opentofu` on Windows).
 - The `dmacvicar/libvirt` provider, pinned to an exact version. I use `0.9.9`.
-- Ansible on your laptop. I run a pinned `ansible-core` through `uvx`, so nothing is installed on the laptop or on the server.
+- Ansible, run through [uv](https://docs.astral.sh/uv/)'s `uvx`: it fetches a pinned `ansible-core` into a cache, so neither the laptop nor the server needs a permanent install.
 - The Ubuntu 24.04 cloud image, a dated release rather than `current`.
-
-OpenTofu and Ansible both run from my laptop. Nothing extra is installed on the server.
 
 ## The layout
 
@@ -96,7 +94,7 @@ The addressing follows one pattern: staging is `.10`, tools `.11`, prod-app `.12
 
 A few things have to exist on the host before OpenTofu can build anything. An Ansible playbook creates them. It only ever creates, and never removes or resizes:
 
-- **The base cloud image.** The server downloads it itself and checks it against the SHA256 in `vms.yaml`. My laptop's link to the server is slow, so I don't push a 600 MB image through it.
+- **The base cloud image.** The server downloads it itself and checks it against the SHA256 in `vms.yaml`. My laptop's link to the server is slow, so I don't push the image through it.
 - **DHCP reservations** on libvirt's NAT network, added live with `virsh net-update ... --live --config`, so the running staging VM is not restarted.
 - **The directory for bulk data disks** on the HDD.
 - **A raw LVM volume for PostgreSQL.** The playbook refuses to create it if the volume group would keep less than 20 GB free, because that space is needed for LVM snapshots during backups.
@@ -109,7 +107,7 @@ OpenTofu talks to libvirt on the server through an SSH tunnel to its socket, so 
 
 ```bash
 # Terminal 1: forward the libvirt socket to the laptop
-ssh -N -L 127.0.0.1:16509:/run/libvirt/libvirt-sock my-server
+ssh -N -L 127.0.0.1:16509:/run/libvirt/libvirt-sock <your-server>
 
 # Terminal 2
 export TF_VAR_state_passphrase='...'
@@ -206,7 +204,7 @@ cloud-init runs only once per VM. I set `ignore_changes` on the seed disk, so ed
 | `default` | libvirt NAT | every VM (`nat0`) | apt, image pulls, SSH through the host |
 | LAN | macvtap on the host NIC | tools, prod-app, prod-db (MQTT only) | Office access, one static IP per VM |
 
-The isolated networks have no forward block in libvirt, so they have no route out. Application ports listen on `app-net`, not on the LAN. The Docker API of `prod-app` is never exposed over TCP. Traefik on `tools` routes to it through its file provider, from YAML kept in git.
+The isolated networks have no forward block in libvirt, so they have no route out. Application ports listen on `app-net`, not on the LAN. The Docker API of `prod-app` is never exposed over TCP. Traefik on `tools` routes to it through its file provider, from YAML kept in git. The entry point in front of it is the same Cloudflare Tunnel and Traefik setup I described in [Standard Deployment with Traefik](/blog/2026/standard-deployment-with-traefik).
 
 For LAN access I used **macvtap in bridge mode** instead of a `br0` bridge. A bridge would move the host's only uplink address onto `br0`, and if that goes wrong you lose the server over SSH. `netplan try` cannot roll that change back. macvtap doesn't touch the host's network config at all. The catch: the host and the guests can't reach each other over their LAN IPs. They use the NAT or the isolated networks for that, and one `/32` route on the guests sends traffic for the host's LAN address through NAT.
 
@@ -221,7 +219,7 @@ Once OpenTofu has built the VMs, one Ansible playbook sets up all of them the sa
 - Docker Engine and Compose pinned to the versions staging runs, because that is where the images are tested.
 - Zabbix agent 2, registered automatically.
 
-Every playbook has a dry run (`CHECK=1`) that runs Ansible with `--check --diff`. I run it on one VM before touching the rest.
+Every playbook gets a dry run first (`ansible-playbook ... --check --diff`), on one VM before the rest.
 
 ## Step 6: Move workloads one at a time
 
@@ -235,7 +233,7 @@ This part is still going. The platform VMs are built, and the applications move 
 
 To add the NIC safely, I attached it with `virsh attach-interface ... --config` on the shut-off VM. Then I added the same interface to the domain in the state (`tofu state pull`, edit, `tofu state push`) until `tofu plan` showed no changes. `tofu import` doesn't help here: it reads the full libvirt XML, and the plan then wants to rewrite the whole domain.
 
-**AppArmor blocked the backing image.** With the disks given as pool and volume, QEMU couldn't open the base image under the overlay. AppArmor's `virt-aa-helper` only follows the qcow2 backing chain for disks given as a file path. The module now passes every disk by file path.
+**AppArmor and the backing image.** AppArmor's `virt-aa-helper` only follows the qcow2 backing chain for disks given as a file path, so the module passes every disk by path. Given as pool and volume, QEMU can't open the base image under the overlay.
 
 **Snapshots and raw disks don't mix.** libvirt 10.0 needs every writable disk in an internal snapshot, so `prod-db` (with its raw LV) gets no snapshots. It is rebuilt from code instead, and its data is protected by PostgreSQL dumps. I also avoid external snapshots, because they change the disk path in the domain XML and break the OpenTofu state.
 
@@ -245,6 +243,6 @@ To add the NIC safely, I attached it with `virsh attach-interface ... --config` 
 
 ## What I'd do differently
 
-I would start with macvtap. My first attempt used a bridge on a tagged VLAN, and I removed it the same day. I would also check the libvirt provider's update behaviour on a throwaway VM before trusting "update in-place" on production.
+I would start with macvtap. My first attempt used a bridge on a tagged VLAN, and I removed it the same day. I would also check the libvirt provider's update behavior on a throwaway VM before trusting "update in-place" on production.
 
 Two things are still open. The backups need an off-host target, because a copy on the same server doesn't protect against losing the server. My estimate is about 100 GB for a few months of compressed database dumps plus application files. OS disks are not copied, because OpenTofu and Ansible can rebuild them. And the OpenTofu state needs a remote backend with locking before anyone else runs `apply`.

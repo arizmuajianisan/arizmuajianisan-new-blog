@@ -31,7 +31,7 @@ export const stations: Station[] = [
     name: 'Infrastructure',
     work: 'Replaced hand deploys with Docker and Jenkins, and grew an engineer into DevOps.',
     story: '/about#it-manager',
-    tags: ['docker', 'ci-cd', 'github-actions', 'github', 'dependabot', 'deployment', 'automation', 'traefik', 'self-hosted']
+    tags: ['docker', 'ci-cd', 'github-actions', 'github', 'dependabot', 'deployment', 'automation', 'traefik', 'self-hosted', 'qemu']
   },
   {
     id: 'network',
