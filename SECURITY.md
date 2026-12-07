@@ -31,7 +31,7 @@ For each alert, answer:
 
 | Question | Why it matters |
 |----------|----------------|
-| `runtime` or `development` scope? | dev/build deps never ship → lower risk |
+| Which parent chain pulls it in? | ignore the alert's `scope`: `nuxt` is in `dependencies`, so every transitive alert says `runtime` |
 | Patched version exists? | "NO PATCH" → can only accept + wait |
 | Direct or transitive dep? | decides the fix method (step 2) |
 | Is the code path reachable? | e.g. a dep behind a disabled module isn't reachable |
@@ -56,13 +56,15 @@ pnpm update <pkg>
    `pnpm-workspace.yaml`:
    ```yaml
    overrides:
-     'pkg@<x.y.z': '>=x.y.z'
+     'pkg@>=x.0.0 <x.y.z': '^x.y.z'   # ranged key over the vulnerable range only, caret value
    ```
    Two gotchas (learned the hard way):
    - Overrides live in **`pnpm-workspace.yaml`**, NOT `package.json` — pnpm 11 ignores
      the `pnpm.overrides` field there.
-   - If a **ranged** key silently doesn't take, use an **exact pin** (`'pkg': 'x.y.z'`).
-   - Always confirm with `pnpm why <pkg>` → should report "Found 1 version".
+   - Use `^x.y.z`, not `>=x.y.z` (which could pull in a future major). Exact pin
+     (`'pkg': 'x.y.z'`) only when there is one copy and a ranged key didn't take.
+   - Confirm in `pnpm-lock.yaml` that no copy in the vulnerable range remains (several
+     non-vulnerable versions are fine).
 
 **No patch available:** skip to step 4.
 
@@ -96,11 +98,11 @@ Reasons: `tolerable_risk`, `no_bandwidth`, `not_used`, `inaccurate`. Dismissing 
 
 | Package | Reason |
 |---------|--------|
-| `image-size` (≤2.0.2, 2 DoS CVEs) | No upstream patch; build-time only, inputs are my own content. |
-| `sharp` (0.34.5, libvips CVEs) | Reached only via `nuxt-og-image`, which is disabled (`ogImage.enabled = false`). Other copies already patched. |
+| `tar` 7.5.24 (#95, #101–#118, #120; fix only in 8.x) | `not_used`: only via `@mapbox/node-pre-gyp` ← `@vercel/nft` ← `nitropack`. node-pre-gyp (latest 2.0.3, `tar ^7.4.0`) requires tar only in its install/package commands; nft uses it to locate binaries and never runs them. |
+| `minimatch` 10.2.6 (#92, #97; fix only in 11.x) | `not_used`: only via `@typescript-eslint/typescript-estree` (lint). It calls `minimatch()` on its own `allowDefaultProject` globs, never `minimatch.escape()`; lint runs on trusted sources. |
+| `zod` 3.x (#79; fix only in 4.x) | `not_used`: locked to v3 by `@nuxt/content` and `@nuxtjs/seo`; validates trusted local content and config at build time only. |
 
-Revisit `image-size` when a patch ships — automated security fixes will open the PR
-automatically.
+Revisit when the parents move to the new major: drop the dismissal and let the fix PR land.
 
 ## One-line mental model
 
