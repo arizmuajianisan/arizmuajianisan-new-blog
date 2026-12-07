@@ -1,0 +1,16 @@
+# Legacy URLs Google still knows about (Search Console "Not found (404)").
+# Applied by Cloudflare Workers static assets before any file is served.
+# Static rules first, then placeholder rules (Cloudflare matches faster that way).
+
+# Old search page, tag index and sitemap index
+/search /posts 301
+/tags /posts 301
+/sitemap-index.xml /sitemap.xml 301
+
+# Posts moved from /posts/<year>/<slug> to /blog/<year>/<slug>
+/posts/:year/:slug/ /blog/:year/:slug 301
+/posts/:year/:slug /blog/:year/:slug 301
+
+# Tag pages were replaced by the tag filter on /posts
+/tags/:tag/ /posts?tag=:tag 301
+/tags/:tag /posts?tag=:tag 301
