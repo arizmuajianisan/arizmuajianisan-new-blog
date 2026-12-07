@@ -41,7 +41,7 @@ Ariz is a lead tech at a Japanese manufacturer, with more than eleven years ther
 
 ## Brand Commitments
 
-- Name: Ariz Muajianisan (domain `arizmuajianisan.com`).
+- Name: Ariz Muajianisan (domain `arzlabserver.my.id`).
 - **The employer is never named.** Refer to it only as "a Japanese manufacturer" or "a Japanese manufacturing company".
 - Voice, taken from the existing About page and posts: first person, plain, short declarative sentences, concrete specifics over adjectives, honest about problems ("a problem we had made ourselves"). No hype.
 - Assets: `public/favicon.svg`, `public/images/arizmuajianisan-og.jpg`.
