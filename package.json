@@ -14,10 +14,10 @@
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
-    "@iconify-json/lucide": "^1.2.163",
-    "@iconify-json/simple-icons": "^1.2.105",
+    "@iconify-json/lucide": "^1.2.165",
+    "@iconify-json/simple-icons": "^1.2.106",
     "@nuxt/content": "^3.17.0",
-    "@nuxt/ui": "^4.13.1",
+    "@nuxt/ui": "^4.13.2",
     "@nuxtjs/seo": "^6.1.0",
     "@vueuse/motion": "^3.0.3",
     "nuxt": "^4.7.1",
@@ -28,8 +28,8 @@
     "better-sqlite3": "^13.2.0",
     "eslint": "^10.16.0",
     "typescript": "^6.0.3",
-    "vue-tsc": "^3.3.14",
-    "wrangler": "^4.171.0"
+    "vue-tsc": "^3.4.1",
+    "wrangler": "^4.173.1"
   },
   "packageManager": "pnpm@12.21.0+sha512.66fd8278ee28935ce951792d34367ff3af5c432a2756445823029533835b8da529bbe0be5130afd56ed0713fb8789e47bad82d93bd5ae2fe54b15562d6276ef0"
 }
