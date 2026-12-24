@@ -98,7 +98,7 @@ Reasons: `tolerable_risk`, `no_bandwidth`, `not_used`, `inaccurate`. Dismissing 
 
 | Package | Reason |
 |---------|--------|
-| `tar` 7.5.24 (#95, #101–#118, #120; fix only in 8.x) | `not_used`: only via `@mapbox/node-pre-gyp` ← `@vercel/nft` ← `nitropack`. node-pre-gyp (latest 2.0.3, `tar ^7.4.0`) requires tar only in its install/package commands; nft uses it to locate binaries and never runs them. |
+| `tar` 7.5.24 (#95, #101–#118, #120–#122; fix only in 8.x) | `not_used`: only via `@mapbox/node-pre-gyp` ← `@vercel/nft` ← `nitropack`. node-pre-gyp (latest 2.0.3, `tar ^7.4.0`) requires tar only in its install/package commands; nft uses it to locate binaries and never runs them. |
 | `minimatch` 10.2.6 (#92, #97; fix only in 11.x) | `not_used`: only via `@typescript-eslint/typescript-estree` (lint). It calls `minimatch()` on its own `allowDefaultProject` globs, never `minimatch.escape()`; lint runs on trusted sources. |
 | `zod` 3.x (#79; fix only in 4.x) | `not_used`: locked to v3 by `@nuxt/content` and `@nuxtjs/seo`; validates trusted local content and config at build time only. |
 
