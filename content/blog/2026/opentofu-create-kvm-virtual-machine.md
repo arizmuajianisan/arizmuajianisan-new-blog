@@ -4,7 +4,7 @@ author: "arizmuajianisan"
 pubDatetime: 2026-12-25
 description: "What OpenTofu does, a one-VM example to try on your own KVM host, and what I learned using it to build the production VMs I run at work."
 featured: false
-draft: true
+draft: false
 tags:
   - opentofu
   - automation

@@ -13,7 +13,7 @@ tags:
 ogImage: "/images/blog/migrate-bare-metal-server-to-qemu-vms-opentofu-ansible/cover.webp"
 ---
 
-One physical server ran everything at work: 25 Docker Compose stacks for production, Jenkins, Portainer, Ollama, and the staging VM. I turned it into a hypervisor that only runs VMs, each with one role. OpenTofu declares the VMs through libvirt, cloud-init does the first boot, and Ansible handles everything after that. This post covers the layout, the code, and the problems I hit along the way.
+One physical server ran everything at work: 25 Docker Compose stacks for production, Jenkins, Portainer, Ollama, and the staging VM. I turned it into a hypervisor that only runs VMs, each with one role. OpenTofu declares the VMs through libvirt, cloud-init does the first boot, and Ansible handles everything after that. This post covers the layout, the code, and the problems I hit along the way. If OpenTofu is new to you, start with [OpenTofu for Beginners](/blog/2026/opentofu-create-kvm-virtual-machine), which builds one VM from a single file.
 
 ![One bare-metal server running every Docker stack, next to the same server as a KVM hypervisor running separate tools, prod-app, prod-db and staging VMs](/images/blog/migrate-bare-metal-server-to-qemu-vms-opentofu-ansible/cover.webp)
 
