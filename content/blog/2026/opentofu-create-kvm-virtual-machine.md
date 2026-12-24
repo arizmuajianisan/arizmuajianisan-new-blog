@@ -260,4 +260,4 @@ That is the job I give to Ansible. It connects over SSH, checks each setting, an
 
 At work, both tools read the same `vms.yaml`, so an IP address is written down once.
 
-The next post picks up here: taking a fresh VM like `lab` and using Ansible to turn it into a server that is ready for work.
+The next post picks up here: [Ansible for Beginners](/blog/2026/ansible-first-playbook-ubuntu-server) takes a fresh VM like `lab` and turns it into a server that is ready for work.
