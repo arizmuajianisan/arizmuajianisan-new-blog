@@ -4,7 +4,7 @@ author: "arizmuajianisan"
 pubDatetime: 2026-12-25
 description: "Write your first Ansible playbook: harden SSH, turn on the firewall and install Docker on a fresh Ubuntu VM, then run it again safely at any time."
 featured: false
-draft: true
+draft: false
 tags:
   - ansible
   - automation

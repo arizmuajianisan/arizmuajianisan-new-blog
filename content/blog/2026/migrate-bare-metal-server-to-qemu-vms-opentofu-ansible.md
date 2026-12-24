@@ -210,7 +210,7 @@ For LAN access I used **macvtap in bridge mode** instead of a `br0` bridge. A br
 
 ## Step 5: Configure the VMs with Ansible
 
-Once OpenTofu has built the VMs, one Ansible playbook sets up all of them the same way:
+Once OpenTofu has built the VMs, one Ansible playbook sets up all of them the same way. For a smaller playbook you can try yourself, see [Ansible for Beginners](/blog/2026/ansible-first-playbook-ubuntu-server). Mine covers:
 
 - Timezone, unattended upgrades, and `/etc/hosts` entries for the isolated networks (they have no DNS).
 - SSH hardening and a sudo password. The passwordless sudo rule from cloud-init is removed last, and only after a password is set.
